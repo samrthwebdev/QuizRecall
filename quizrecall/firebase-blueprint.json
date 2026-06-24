@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "A flashcard with SRS metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "reviewTime": { "type": "number", "description": "Timestamp in ms when the card is due for review" },
+        "easeFactor": { "type": "number" },
+        "interval": { "type": "number" },
+        "updatedAt": { "type": "object", "description": "Firestore Timestamp" }
+      },
+      "required": ["id", "front", "back"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": "Flashcard",
+      "description": "User-specific flashcards with SRS progress"
+    }
+  }
+}

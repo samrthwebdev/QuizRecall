@@ -1,0 +1,5 @@
+{
+  "name": "QuizRecall",
+  "description": "AI-powered quiz generator based on Active Recall principles to help you master any topic.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users/{userId}/flashcards
+    // Document ID: cardId
+    // Fields:
+    //   - id: string (required)
+    //   - front: string (required)
+    //   - back: string (required)
+    //   - reviewTime: number (optional)
+    //   - easeFactor: number (optional)
+    //   - interval: number (optional)
+    //   - updatedAt: timestamp (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidFlashcard(data) {
+      return data.keys().hasAll(['id', 'front', 'back']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.front is string && data.front.size() > 0 && data.front.size() < 2000 &&
+             data.back is string && data.back.size() > 0 && data.back.size() < 2000 &&
+             (!('reviewTime' in data) || data.reviewTime is number) &&
+             (!('easeFactor' in data) || data.easeFactor is number) &&
+             (!('interval' in data) || data.interval is number);
+    }
+
+    match /users/{userId}/flashcards/{cardId} {
+      allow read, write: if isOwner(userId) && isValidFlashcard(request.resource.data);
+    }
+
+    match /test/connection {
+      allow read: if isAuthenticated();
+    }
+  }
+}
